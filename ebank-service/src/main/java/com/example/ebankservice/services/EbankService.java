@@ -1,12 +1,15 @@
+
 package com.example.ebankservice.services;
 
 import com.example.ebankservice.entities.BankAccount;
 import com.example.ebankservice.repository.BankAccountRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public class EbankService {
 
     private BankAccountRepository accountRepository;
