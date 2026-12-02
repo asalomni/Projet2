@@ -1,4 +1,3 @@
-
 spring:
   cloud:
     gateway:
@@ -6,10 +5,10 @@ spring:
         webflux:
           routes:
             - id: r1
-              uri: http://localhost:8056
+              uri: lb://CUSTOMER-SERVICE
               predicates:
                 - Path=/customers/**
             - id: r2
-              uri: http://localhost:8057
+              uri: lb://EBANK-SERVICE
               predicates:
                 - Path=/accounts/**

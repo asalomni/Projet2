@@ -1,4 +1,3 @@
-
 package com.example.ebankservice.feign;
 
 import com.example.ebankservice.model.Customer;
@@ -9,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
-@FeignClient(name = "CUSTOMER-SERVICE", url = "http://localhost:8056")
+@FeignClient(name = "CUSTOMER-SERVICE")
 public interface CustomerRestClient {
 
     @GetMapping("/customers/{id}")
