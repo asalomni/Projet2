@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class EbankService {
+public class   EbankService {
 
     private BankAccountRepository accountRepository;
     private CustomerRestClient customerRestClient;
