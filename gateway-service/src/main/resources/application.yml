@@ -1,3 +1,4 @@
+
 spring:
   cloud:
     gateway:
@@ -7,9 +8,8 @@ spring:
             - id: r1
               uri: http://localhost:8056
               predicates:
-                Path= /customers/**
+                - Path=/customers/**
             - id: r2
               uri: http://localhost:8057
               predicates:
-                 Path= /accounts/**
-
+                - Path=/accounts/**
