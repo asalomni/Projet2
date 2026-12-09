@@ -135,4 +135,4 @@ Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `eba
 
 ## 🙏 Crédits
 
-Les modules `ebank-bot` et `angular-front`, les captures d'écran et ce README sont issus du dépôt d'origine [anwarelouardini/ebank-ms-app](https://github.com/anwarelouardini/ebank-ms-app) et ont été adaptés (packages `com.example`, ports 8056 / 8057 / 8080, Spring Boot 4.2 / Spring Cloud 2026.0).
+Les modules `ebank-bot` et `angular-front`, les captures d'écran et ce README sont issus du dépôt d'origine et ont été adaptés (packages `com.example`, ports 8056 / 8057 / 8080, Spring Boot 4.2 / Spring Cloud 2026.0).
