@@ -1,0 +1,203 @@
+{
+  "info": {
+    "name": "ebank-ms-app",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "bot",
+      "value": "http://localhost:9002"
+    },
+    {
+      "key": "accountId",
+      "value": "PASTE-AN-ACCOUNT-ID"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Customer service (via gateway)",
+      "item": [
+        {
+          "name": "GET all customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/customers"
+            }
+          }
+        },
+        {
+          "name": "GET customer 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/customers/1"
+            }
+          }
+        },
+        {
+          "name": "POST customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/customers"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@mail.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Ebank service (via gateway)",
+      "item": [
+        {
+          "name": "GET all accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/accounts"
+            }
+          }
+        },
+        {
+          "name": "GET account by id (Feign + Circuit Breaker)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/accounts/{{accountId}}"
+            }
+          }
+        },
+        {
+          "name": "POST account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/accounts"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"CURRENT_ACCOUNT\",\n  \"balance\": 1000,\n  \"customerId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET accounts (dynamic route)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/EBANK-SERVICE/accounts"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - Chatbot (REST)",
+      "item": [
+        {
+          "name": "Chat via gateway",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/EBANK-BOT/chat?query=list all customers",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "EBANK-BOT",
+                "chat"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "list all customers"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chat direct",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{bot}}/chat?query=how many bank accounts exist",
+              "host": [
+                "{{bot}}"
+              ],
+              "path": [
+                "chat"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "how many bank accounts exist"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chat - customer 1 accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/EBANK-BOT/chat?query=show the accounts of customer 1",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "EBANK-BOT",
+                "chat"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "show the accounts of customer 1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

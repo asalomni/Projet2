@@ -5,7 +5,9 @@ import com.zgamelogic.discord.annotations.DiscordMapping;
 import com.example.ebankbot.agents.EbankAIAgent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
+@ConditionalOnProperty(name = "discord.enabled", havingValue = "true")
 @DiscordController
 public class DiscordBot {
 
