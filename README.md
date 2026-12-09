@@ -130,7 +130,10 @@ Le même agent est accessible depuis l'interface web (`/ebank-bot`), Discord et 
 
 Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `ebank-service` génère 5 comptes par client (`CURRENT-ACCOUNT` ou `SAVING-ACCOUNT`, solde aléatoire). Les bases H2 sont en mémoire : les données sont réinitialisées à chaque redémarrage.
 
+## ⚠️ Limites connues
 
+- Les réponses de l'agent IA n'ont pas pu être démontrées de bout en bout : le compte OpenAI utilisé n'avait plus de crédit (erreur 429). Le démarrage de `ebank-bot`, sa connexion MCP aux deux services, son enregistrement dans Eureka et la connexion du bot Discord ont été vérifiés.
+- Le bot Telegram est implémenté mais n'a pas été testé (token indisponible).
 
 
 ## 🙏 Crédits
