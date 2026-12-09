@@ -134,6 +134,8 @@ Au démarrage, `customer-service` crée 3 clients (Ahmed, Ali, Mohammed) et `eba
 
 - Les réponses de l'agent IA n'ont pas pu être démontrées de bout en bout : le compte OpenAI utilisé n'avait plus de crédit (erreur 429). Le démarrage de `ebank-bot`, sa connexion MCP aux deux services, son enregistrement dans Eureka et la connexion du bot Discord ont été vérifiés.
 - Le bot Telegram est implémenté mais n'a pas été testé (token indisponible).
+  <img width="1877" height="1057" alt="image" src="https://github.com/user-attachments/assets/b8e0df9d-2457-4cf6-b4fc-35f3c5a6dac9" />
+
 
 
 ## 🙏 Crédits
