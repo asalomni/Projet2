@@ -1,12 +1,19 @@
-import { Component, signal } from '@angular/core';
-import {RouterLink, RouterOutlet} from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Auth } from './auth';
 
 @Component({
-  imports: [RouterOutlet, RouterLink],
   selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   styleUrl: './app.css',
-  templateUrl: './app.html',
+  templateUrl: './app.html'
 })
 export class App {
-  protected readonly title = signal('angular-front');
+  auth = inject(Auth);
+  private router = inject(Router);
+
+  logout() {
+    this.auth.logout();
+    this.router.navigate(['/login']);
+  }
 }

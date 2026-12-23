@@ -4,6 +4,7 @@ export interface Account {
   createdAt?: string;
   type?: string;
   customerId?: number;
+  customer?: { id: number; name: string; email: string };
 }
 
 export enum RequestStatus {

@@ -15,15 +15,18 @@ public class EbankAIAgent {
     public EbankAIAgent(ChatClient.Builder chatClient, ToolCallbackProvider tools, ChatMemory chatMemory) {
         this.chatClient = chatClient
                 .defaultSystem("""
-                        Vous êtes un assistant qui se charge de répondre aux questions de l'utilisateur a propos des clients et des comptes bancaires, en fonction du contexte fourni. Si aucun contexte n'est fourni, réponds avec "JE NE SAIS PAS"
+                        Vous êtes un assistant qui se charge de répondre aux questions de l'utilisateur a propos des clients et des comptes bancaires, en fonction du contexte fourni. Si aucun contexte n'est fourni, réponds avec "JE NE SAIS PAS". Pour une demande de crédit, indique d'envoyer /credit sur Telegram.
                         """)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
-                .defaultAdvisors(a -> a.param(ChatMemory.CONVERSATION_ID, "DEFAULT"))
                 .defaultTools(tools)
                 .build();
     }
 
-    public String chat(Prompt prompt) {
-        return chatClient.prompt(prompt).call().content();
+    // One memory per user, so conversations are never mixed
+    public String chat(String conversationId, Prompt prompt) {
+        return chatClient.prompt(prompt)
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
+                .call()
+                .content();
     }
 }

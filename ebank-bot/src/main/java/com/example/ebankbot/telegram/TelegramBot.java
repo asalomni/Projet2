@@ -1,5 +1,10 @@
 package com.example.ebankbot.telegram;
 
+import com.example.ebankbot.credit.CreditMcpClient;
+import org.telegram.telegrambots.meta.api.objects.Message;
+import java.math.BigDecimal;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import com.example.ebankbot.agents.EbankAIAgent;
 import jakarta.annotation.PostConstruct;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -16,7 +21,6 @@ import org.telegram.telegrambots.meta.api.methods.ActionType;
 import org.telegram.telegrambots.meta.api.methods.GetFile;
 import org.telegram.telegrambots.meta.api.methods.send.SendChatAction;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
-import org.telegram.telegrambots.meta.api.objects.File;
 import org.telegram.telegrambots.meta.api.objects.PhotoSize;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
@@ -35,8 +39,19 @@ public class TelegramBot extends TelegramLongPollingBot {
     private String telegramBotUsername;
     private EbankAIAgent aiAgent;
 
-    public TelegramBot(EbankAIAgent aiAgent) {
+    @Value("${telegram.allowed-chat-ids:}")
+    private List<String> allowedChatIds;
+    private final CreditMcpClient credits;
+    private final Map<Long, Draft> drafts = new ConcurrentHashMap<>();
+
+    private static class Draft {
+        BigDecimal amount;
+        Integer months;
+    }
+
+    public TelegramBot(EbankAIAgent aiAgent, CreditMcpClient credits) {
         this.aiAgent = aiAgent;
+        this.credits = credits;
     }
     @PostConstruct
     public void registerTelegramBot(){
@@ -49,44 +64,81 @@ public class TelegramBot extends TelegramLongPollingBot {
     }
 
     @Override
-    public void onUpdateReceived(Update telegraRequest) {
+    public void onUpdateReceived(Update update) {
+        if (!update.hasMessage() || !update.getMessage().getChat().isUserChat()) return;
+        Message message = update.getMessage();
+        long chatId = message.getChatId();
         try {
-            if(!telegraRequest.hasMessage()) return;
-            String messageText = telegraRequest.getMessage().getText();
-            Long chatId = telegraRequest.getMessage().getChatId();
-            List<PhotoSize> photos = telegraRequest.getMessage().getPhoto();
-            List<Media> mediaList = new ArrayList<>();
-            String caption =null;
-            if (photos!=null){
-                caption = telegraRequest.getMessage().getCaption();
-                if (caption==null) caption="What do see in this image";
-
-                for (PhotoSize ps : photos){
-                    String fileId = ps.getFileId();
-                    GetFile getFile = new GetFile();
-                    getFile.setFileId(fileId);
-                    File file = execute(getFile);
-                    String filePath = file.getFilePath();
-                    String textUrl = "https://api.telegram.org/file/bot"
-                            +getBotToken()+"/"+filePath;
-                    URL fileUrl = new URL(textUrl);
-                    mediaList.add(Media.builder()
-                            .id(fileId)
-                            .mimeType(MimeTypeUtils.IMAGE_PNG)
-                            .data(new UrlResource(fileUrl))
-                            .build());
-                }
-            }
-            String query = messageText!=null?messageText:caption;
-            UserMessage userMessage = UserMessage.builder()
-                    .text(query)
-                    .media(mediaList)
-                    .build();
-            sendTypingQuestion(chatId);
-            String answer = aiAgent.chat(new Prompt(userMessage));
-            sendTextMessage(chatId, answer);
+            String reply = message.hasPhoto() ? describePhoto(chatId, message)
+                    : message.hasText() ? answer(chatId, message.getText().trim())
+                    : "Please send text or a photo.";
+            sendTextMessage(chatId, reply.substring(0, Math.min(reply.length(), 4096)));
+        } catch (NumberFormatException e) {
+            trySend(chatId, "Please send a valid number.");
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            trySend(chatId, "Service unavailable. Check /status before trying again.");
+        }
+    }
+
+    private String answer(long chatId, String text) throws TelegramApiException {
+        if (text.startsWith("/link "))
+            return credits.call("linkTelegram", Map.of("chatId", chatId, "code", text.substring(6).trim()));
+        if (text.equals("/status")) return credits.call("myCreditRequests", Map.of("chatId", chatId));
+        if (text.equals("/credit")) { drafts.put(chatId, new Draft()); return "Amount?"; }
+        if (text.equals("/cancel")) { drafts.remove(chatId); return "Cancelled. Nothing was saved."; }
+        if (text.equals("/id")) return "Your chat ID: " + chatId;
+
+        Draft draft = drafts.get(chatId);
+        if (draft == null) {
+            if (text.startsWith("/") || !isAllowed(chatId)) return "Commands: /link CODE, /credit, /status, /cancel, /id";
+            sendTypingQuestion(chatId);
+            return aiAgent.chat("telegram-" + chatId, new Prompt(text));
+        }
+        if (draft.amount == null) {
+            BigDecimal amount = new BigDecimal(text);
+            if (amount.signum() <= 0) throw new NumberFormatException();
+            draft.amount = amount;
+            return "Duration in months?";
+        }
+        if (draft.months == null) {
+            int months = Integer.parseInt(text);
+            if (months <= 0) throw new NumberFormatException();
+            draft.months = months;
+            return "Amount: " + draft.amount + ", duration: " + months + " months. Reply YES to confirm or /cancel.";
+        }
+        if (!text.equalsIgnoreCase("YES")) return "Reply YES to confirm or /cancel.";
+        drafts.remove(chatId);
+        return credits.call("submitCredit", Map.of("chatId", chatId, "amount", draft.amount, "months", draft.months));
+    }
+
+    private String describePhoto(long chatId, Message message) throws Exception {
+        if (!isAllowed(chatId)) return "Not authorized. Send /id to get your chat ID.";
+        // Telegram sends the same photo in several sizes: the last one is the largest
+        PhotoSize photo = message.getPhoto().get(message.getPhoto().size() - 1);
+        GetFile getFile = new GetFile();
+        getFile.setFileId(photo.getFileId());
+        String path = execute(getFile).getFilePath();
+        Media media = Media.builder()
+                .id(photo.getFileId())
+                .mimeType(MimeTypeUtils.IMAGE_JPEG)
+                .data(new UrlResource(new URL("https://api.telegram.org/file/bot" + getBotToken() + "/" + path)))
+                .build();
+        String caption = message.getCaption() == null ? "What do you see in this image?" : message.getCaption();
+        sendTypingQuestion(chatId);
+        return aiAgent.chat("telegram-" + chatId,
+                new Prompt(UserMessage.builder().text(caption).media(List.of(media)).build()));
+    }
+
+    private boolean isAllowed(long chatId) {
+        return allowedChatIds.contains(String.valueOf(chatId));
+    }
+
+    private void trySend(long chatId, String text) {
+        try {
+            sendTextMessage(chatId, text);
+        } catch (TelegramApiException e) {
+            e.printStackTrace();
         }
     }
 

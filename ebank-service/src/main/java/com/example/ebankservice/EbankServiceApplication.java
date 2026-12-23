@@ -2,7 +2,7 @@
 package com.example.ebankservice;
 
 import com.example.ebankservice.entities.BankAccount;
-import com.example.ebankservice.services.EbankService;
+import com.example.ebankservice.repository.BankAccountRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -18,12 +18,14 @@ public class EbankServiceApplication {
     }
 
     @Bean
-    CommandLineRunner commandLineRunner(EbankService ebankService) {
+    CommandLineRunner commandLineRunner(BankAccountRepository repository) {
         return args -> {
             for (int i = 1; i <= 3; i++) {
                 for (int j = 0; j < 5; j++) {
-                    ebankService.save(
+                    repository.save(
                             BankAccount.builder()
+                                    .id(java.util.UUID.randomUUID().toString())
+                                    .createdAt(new java.util.Date())
                                     .type(Math.random() > 0.5 ? "CURRENT-ACCOUNT" : "SAVING-ACCOUNT")
                                     .balance(1000 + Math.random() * 60000)
                                     .customerId((long) i)

@@ -17,7 +17,7 @@
           <th>Balance</th>
           <th>Date</th>
           <th>Type</th>
-          <th>Customer ID</th>
+          <th>Customer</th>
         </tr>
         </thead>
         <tbody>
@@ -25,9 +25,9 @@
             <tr>
               <td>{{acc.id}}</td>
               <td>{{acc.balance}}</td>
-              <td>{{acc.type}}</td>
               <td>{{acc.createdAt}}</td>
-              <td>{{acc.customerId}}</td>
+              <td>{{acc.type}}</td>
+              <td>{{acc.customer?.name ?? 'Not available'}}</td>
             </tr>
           }
         </tbody>

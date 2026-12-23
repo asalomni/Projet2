@@ -6,6 +6,7 @@ import {Account, AccountListState, RequestStatus} from '../model/account.model';
 import {map} from 'rxjs/operators';
 import {of} from 'rxjs';
 import {LoadingService} from '../services/loading';
+import {API} from '../config';
 
 @Component({
   imports: [
@@ -20,7 +21,7 @@ export class Accounts {
   public loadService = inject(LoadingService);
   // Lorsqu'on fait le nom de variable suivi par un "$" c-a-d que c'est un objet de type observable
   accounts$ : Observable<AccountListState> = this.http.get<Account[]>
-  ("http://localhost:8080/EBANK-SERVICE/accounts").pipe(
+  (`${API}/EBANK-SERVICE/accounts`).pipe(
     map(resp => {
       return {accounts: resp, status: RequestStatus.SUCCESS};
     }),

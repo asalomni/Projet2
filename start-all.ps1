@@ -21,10 +21,16 @@ if (-not $env:OPENAI_API_KEY) {
     Write-Host "OPENAI_API_KEY is not set: the bot will not start." -ForegroundColor Red
 }
 
+docker compose -f "$root\docker-compose.yml" up -d
+Wait-Port 9092 "kafka"
+Wait-Port 8180 "keycloak"
+Start-Service "config-service"    8888 "config-service"
 Start-Service "discovery-service" 8761 "discovery-service"
 Start-Service "customer-service"  8056 "customer-service"
 Start-Service "ebank-service"     8057 "ebank-service"
 Start-Service "gateway-service"   8080 "gateway-service"
+Start-Service "credit-service"    8068 "credit-service"
+Start-Service "notification-service" 8069 "notification-service"
 Start-Service "ebank-bot"         9002 "ebank-bot"
 
 Write-Host "All services started. Eureka: http://localhost:8761" -ForegroundColor Green
